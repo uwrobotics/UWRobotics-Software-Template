@@ -27,17 +27,17 @@ EOF
 
 echo "✅ Created .env file with your user settings"
 
-# Handle existing directories created by Docker
-if [ -d "build" ] || [ -d "install" ] || [ -d "log" ]; then
-    echo "📁 Found existing directories that may have permission issues..."
+# Pre-create workspace directories so Docker doesn't create them as root
+mkdir -p build install log
+echo "✅ Created workspace directories (build, install, log)"
+
+# Handle directories that may have been previously created by Docker as root
+if [ "$(stat -c '%U' build)" != "$CURRENT_USER" ] || \
+   [ "$(stat -c '%U' install)" != "$CURRENT_USER" ] || \
+   [ "$(stat -c '%U' log)" != "$CURRENT_USER" ]; then
     echo ""
-    echo "🔄 Recommended: Remove existing directories and let Docker recreate them with correct permissions:"
-    echo "   rm -rf build install log"
-    echo ""
-    echo "💡 Or if you want to keep existing files, fix ownership manually:"
-    echo "   sudo chown -R \$USER:\$USER build install log"
-    echo ""
-    echo "⚠️  Note: We don't automatically fix permissions to avoid requiring sudo access."
+    echo "⚠️  Some directories are not owned by you (likely created by Docker as root)."
+    echo "   Fix with: sudo chown -R \$USER:\$USER build install log"
 fi
 
 echo ""
