@@ -1,6 +1,7 @@
 # ROS2 Humble Docker Demo
 
-This is the template for setting up and using ROS2 Humble in a Docker container. This template is required by all UWRobotics software project.
+This is the template for setting up and using ROS2 Humble in a Docker container.
+This template is required by all UWRobotics software project.
 
 ## Project Structure
 ```
@@ -67,7 +68,6 @@ colcon test-result --verbose
 
 **Build Image:**
 ```bash
-cd /home/yuchen/codespace/docker_demo
 docker build -t ros2-humble-demo .
 ```
 
@@ -148,12 +148,13 @@ ros2 param get /node_name parameter_name
 
 2. **Start the development environment:**
    ```bash
-   docker-compose up -d
+   docker compose build
+   docker compose up -d
    ```
 
 3. **Enter the container:**
    ```bash
-   docker-compose exec ros2-dev bash
+   docker compose exec ros2-dev bash
    ```
 
 4. **Build and test your ROS2 packages:**
@@ -170,84 +171,8 @@ ros2 param get /node_name parameter_name
    ```
 
 5. **Access files from VS Code:**
-   - All files in `build/`, `install/`, and `log/` have correct ownership
-   - Open the project in VS Code without permission issues
+   - All files in `build/`, `install/`, and `log/` should be created your computer not docker user 
    - Edit source files in `src/` normally
-
-## Building and Development Workflow
-
-### Inside the Container:
-```bash
-# Build all packages
-cd /ros2_ws && ./build.sh
-
-# Build specific package
-cd /ros2_ws && colcon build --packages-select package_name
-
-# Clean build (if needed)
-cd /ros2_ws && rm -rf build install log && ./build.sh
-
-# Run executables
-source install/setup.bash
-ros2 run hello_world test_exec
-```
-
-### On Host System:
-- Edit code in `src/` using VS Code or any editor
-- View build artifacts in `build/`, `install/`, `log/`
-- All files maintain proper user ownership
-- No sudo needed for file access
-
-## User Permissions Setup
-
-This project automatically handles user permissions so that files created inside the Docker container have the correct ownership on your host system.
-
-**How it works:**
-- `scripts/setup.sh` detects your current user ID and group ID
-- Creates a `.env` file with your user information
-- Docker builds the container with your user credentials
-- All files created maintain proper ownership for VS Code and other tools
-
-**Works on any machine/user** - no hardcoded values!
-
-4. **Build and run demo:**
-   ```bash
-   cd /ros2_ws
-   ./build.sh
-   source install/setup.bash
-   ros2 run demo_package hello_world
-   ```
-
-5. **Test communication (in another terminal):**
-   ```bash
-   docker-compose exec ros2-dev bash
-   source /ros2_ws/install/setup.bash
-   ros2 topic echo /topic
-   ```
-
-## Creating Your Own Packages
-
-1. **Enter container and navigate to src:**
-   ```bash
-   docker-compose exec ros2-dev bash
-   cd /ros2_ws/src
-   ```
-
-2. **Create package:**
-   ```bash
-   ros2 pkg create --build-type ament_cmake my_robot_package \
-     --dependencies rclcpp std_msgs sensor_msgs geometry_msgs
-   ```
-
-3. **Edit your code** (files are mounted, so you can edit from host)
-
-4. **Build and test:**
-   ```bash
-   cd /ros2_ws
-   ./build.sh
-   source install/setup.bash
-   ros2 run my_robot_package my_node
-   ```
 
 ## Stopping the Environment
 
@@ -258,12 +183,3 @@ docker-compose down
 # Remove everything including volumes
 docker-compose down -v
 ```
-
-## Features
-
-- ✅ ROS2 Humble Desktop Full
-- ✅ Persistent workspace (mounted volumes)
-- ✅ GUI support (X11 forwarding)
-- ✅ All ROS2 development tools
-- ✅ Automatic environment sourcing
-- ✅ Easy package creation and building
