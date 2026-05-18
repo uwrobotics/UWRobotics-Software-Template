@@ -12,7 +12,7 @@ services:
       - ./build:/ros2_ws/build:rw
       - ./install:/ros2_ws/install:rw
       - ./log:/ros2_ws/log:rw
-      - ./build.sh:/ros2_ws/build.sh:rw
+      - ./scripts/build.sh:/ros2_ws/build.sh:rw
       - /tmp/.X11-unix:/tmp/.X11-unix:rw
     environment:
       - DISPLAY=${DISPLAY}
