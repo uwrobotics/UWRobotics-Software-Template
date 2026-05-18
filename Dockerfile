@@ -37,12 +37,18 @@ RUN groupadd -g $GROUP_ID $USERNAME && \
     echo "$USERNAME ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/$USERNAME && \
     chmod 0440 /etc/sudoers.d/$USERNAME
 
+# Auto-source ROS env in interactive shells. `docker compose exec` does NOT
+# run the entrypoint, so without this, ament_* lint scripts fail with
+# "PackageNotFoundError: No package metadata was found for ament-*".
+RUN echo 'source /opt/ros/humble/setup.bash' >> /home/$USERNAME/.bashrc && \
+    echo '[ -f /ros2_ws/install/setup.bash ] && source /ros2_ws/install/setup.bash' >> /home/$USERNAME/.bashrc
+
 # Create workspace
 WORKDIR /ros2_ws
 RUN chown -R $USERNAME:$USERNAME /ros2_ws
 
 # Copy and setup entrypoint script as root
-COPY docker-entrypoint.sh /
+COPY scripts/docker-entrypoint.sh /
 RUN chmod +x /docker-entrypoint.sh
 
 # Initialize rosdep as root, then fix permissions for the user

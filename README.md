@@ -7,33 +7,20 @@ This is the template for setting up and using ROS2 Humble in a Docker container.
 docker_demo/
 ├── Dockerfile              # Docker image definition
 ├── docker-compose.yml      # Container orchestration
-├── docker-entrypoint.sh    # Container startup script
-├── build.sh                # Build script for ROS2 workspace
+├── scripts/                # Shell scripts
+│   ├── setup.sh            # Host-side: detects UID/GID, prepares .env
+│   ├── docker-entrypoint.sh# Container startup script
+│   └── build.sh            # Build script for ROS2 workspace
 ├── src/                    # ROS2 source code
-│   └── demo_package/       # Demo ROS2 package
-│       ├── package.xml     # Package metadata
-│       ├── CMakeLists.txt  # Build configuration
-│       └── src/
-│           └── hello_world.cpp  # Demo C++ node
 └── README.md               # This file
 ```
 
-## Complete Pipeline
+## How to use UWRobotics Template
 
-### 1. Development Workflow Pipeline
-
-```
-Local Development → Docker Build → Container Run → ROS2 Build → Test → Deploy
-```
-
-### 2. How to Create ROS2 Projects in Docker
-
-#### Method 1: Using Docker Compose (Recommended)
+### 1. Build and run the Docker Container with Docker Compose 
 
 **Step 1: Build and Run Container**
 ```bash
-cd /home/yuchen/codespace/docker_demo
-
 docker compose build
 
 # Build the Docker image and start container
@@ -66,8 +53,14 @@ cd /ros2_ws
 # Source the workspace
 source install/setup.bash
 
-# Run the demo node
-ros2 run demo_package hello_world
+# Run the node
+ros2 run <package_name> <executable_name> <arg1> <arg2>
+
+# Test the package
+colcon test --packages-select <pkg1> <pkg2> <pkg3>
+
+# View the test result
+colcon test-result --verbose
 ```
 
 #### Method 2: Direct Docker Commands
@@ -150,7 +143,7 @@ ros2 param get /node_name parameter_name
    ```bash
    git clone <this-repo>
    cd docker_demo
-   ./setup.sh
+   ./scripts/setup.sh
    ```
 
 2. **Start the development environment:**
@@ -210,7 +203,7 @@ ros2 run hello_world test_exec
 This project automatically handles user permissions so that files created inside the Docker container have the correct ownership on your host system.
 
 **How it works:**
-- `setup.sh` detects your current user ID and group ID
+- `scripts/setup.sh` detects your current user ID and group ID
 - Creates a `.env` file with your user information
 - Docker builds the container with your user credentials
 - All files created maintain proper ownership for VS Code and other tools
